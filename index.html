@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team 95979X — VEX IQ Pit Crew &amp; Parts Hub</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            vex: {
+              blue: '#0066B3',
+              blueBright: '#0EA5E9',
+              gold: '#F59E0B',
+              red: '#E31837',
+              carbon: '#0B0F17',
+              panel: '#111827',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for sleek pit-crew dashboard */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    /* Hide native spin buttons on quantity inputs */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Print Styles: Clean Shop Pick Sheet for Pit Bench */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-sheet {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-checkbox {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid #000;
+        border-radius: 3px;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-vex-carbon dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-sky-500 selection:text-white">
+
+  <!-- PRINT-ONLY SHOP SHEET (Hidden on screen, visible on Print) -->
+  <div id="print-sheet" class="hidden p-8 bg-white text-black">
+    <div class="border-b-2 border-black pb-4 mb-6 flex justify-between items-end">
+      <div>
+        <div class="text-xs font-extrabold uppercase tracking-widest text-gray-600">TEAM 95979X • VEX IQ TIERED TAKEOVER — SHOP PICK SHEET</div>
+        <h1 id="print-list-title" class="text-2xl font-black mt-1">Robot Build Pick List</h1>
+        <p id="print-team-meta" class="text-sm text-gray-700 mt-1">Team 95979X Pit Crew</p>
+      </div>
+      <div class="text-right text-xs text-gray-600">
+        <div id="print-date"></div>
+        <div id="print-summary" class="font-bold text-sm text-black mt-1">0 Unique Parts • 0 Total Qty</div>
+      </div>
+    </div>
+    <div id="print-items-container" class="space-y-6"></div>
+  </div>
+
+  <!-- TEAM 95979X GATE / SIGN-IN MODAL -->
+  <div id="team-gate-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <!-- Top Gold & Blue Banner -->
+      <div class="h-2 bg-gradient-to-r from-vex-blue via-sky-500 to-amber-500"></div>
+
+      <div class="p-6 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-vex-blue to-sky-600 flex items-center justify-center text-white font-black font-mono text-sm shadow-lg shadow-sky-500/20">
+              95979X
+            </div>
+            <div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                Tiered Takeover Pit Hub
+              </span>
+              <h2 class="text-lg sm:text-xl font-black tracking-tight mt-0.5">Team 95979X Sign-In</h2>
+            </div>
+          </div>
+          <button id="close-gate-btn" onclick="closeGateModal()" class="hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <form onsubmit="submitTeamGate(event)" class="space-y-4">
+          <!-- Locked / Pre-filled Team Number -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              VEX IQ Team Number
+            </label>
+            <div class="relative">
+              <input
+                id="gate-team-number"
+                type="text"
+                value="95979X"
+                readonly
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono font-extrabold text-sky-600 dark:text-sky-400 text-sm cursor-not-allowed"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500">
+                Verified Team
+              </span>
+            </div>
+          </div>
+
+          <!-- Quick-Select Teammate Pills -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              Tap Your Name to Sign In Instantly
+            </label>
+            <div id="teammate-pills" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <!-- Populated by JS with Team 95979X roster & roles -->
+            </div>
+          </div>
+
+          <!-- Custom Name Input -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Or Enter Custom Name / Mentor *
+            </label>
+            <input
+              id="gate-user-name"
+              type="text"
+              required
+              placeholder="Tap a teammate above or type your name..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+
+          <!-- Pit Role Selector -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Pit Crew Role
+            </label>
+            <input
+              id="gate-user-role"
+              type="text"
+              required
+              value="Builder"
+              placeholder="e.g., Builder, Coder, Driver, Journalist..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+
+          <!-- Pit Role Selector -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Pit Crew Role
+            </label>
+            <select id="gate-user-role" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="Builder">Builder (Robot &amp; Catapult Assembly)</option>
+              <option value="Parts Runner">Parts Runner (Bin Puller)</option>
+              <option value="Programmer / Vision">Programmer / AI Vision Sensor</option>
+              <option value="Driver">Driver (Left-Arcade Control)</option>
+              <option value="Coach / Mentor">Coach / Mentor</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-vex-blue to-sky-600 hover:from-blue-700 hover:to-sky-500 text-white font-extrabold text-sm shadow-lg shadow-sky-500/25 transition">
+            Enter Team 95979X Pit Hub &rarr;
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-vex-blue to-sky-500 flex items-center justify-center shadow-md shadow-sky-500/20 text-white font-mono font-black text-xs shrink-0">
+          95979X
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-sm sm:text-lg tracking-tight leading-none truncate">
+              Team <span class="text-vex-blue dark:text-sky-400">95979X</span> Pit Crew
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+              Tiered Takeover
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">VEX IQ Parts Catalog, Runner Pick-List &amp; Live Pit Sync</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Live Sync Status, Teammate Switcher, Theme Toggle -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Live Firebase Status Pill -->
+        <button id="sync-pill" onclick="forceSyncNow()" title="Click to force sync with Firebase Realtime Database" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 hover:opacity-90 transition">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="sync-text" class="hidden sm:inline">Connecting...</span>
+        </button>
+
+        <!-- Teammate Profile Button -->
+        <button onclick="openGateModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+          <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+          <span id="header-user-name" class="max-w-[110px] sm:max-w-[160px] truncate">Sign In</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" aria-label="Toggle color theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- PRIMARY WORKSPACE TABS (Parts Catalog / Tiered Takeover Presets / Pit Notes) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-950/60 flex items-center justify-between overflow-x-auto">
+      <nav class="flex items-center gap-1 sm:gap-2 py-1.5 text-xs sm:text-sm font-bold">
+        <button id="nav-tab-catalog" onclick="switchWorkspaceTab('catalog')" class="ws-tab-btn px-3.5 py-2 rounded-xl bg-vex-blue text-white shadow-sm transition whitespace-nowrap">
+          Parts Catalog
+        </button>
+        <button id="nav-tab-presets" onclick="switchWorkspaceTab('presets')" class="ws-tab-btn px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5">
+          <span>95979X Sub-Assemblies</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-amber-500/20 text-amber-600 dark:text-amber-400">4</span>
+        </button>
+        <button id="nav-tab-notes" onclick="switchWorkspaceTab('notes')" class="ws-tab-btn px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5">
+          <span>Pit Notes &amp; Build Log</span>
+          <span id="notes-badge" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-slate-200 dark:bg-slate-800">0</span>
+        </button>
+      </nav>
+
+      <div id="last-synced-label" class="hidden md:block text-[11px] font-mono text-slate-400">
+        RTDB: /teams/95979X
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN TWO-COLUMN PIT WORKSPACE -->
+  <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-28 lg:pb-8">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- LEFT COLUMN (62%): DYNAMIC TABS (CATALOG / SUB-ASSEMBLY PRESETS / PIT NOTES) -->
+      <section class="w-full lg:w-[62%] space-y-4">
+
+        <!-- VIEW 1: MASTER VEX IQ PARTS CATALOG -->
+        <div id="view-catalog" class="ws-view space-y-4">
+          <!-- Search & Custom Part Bar -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  id="search-input"
+                  type="text"
+                  placeholder="Search 85+ VEX IQ parts (e.g., 1x12, 36T, Omni, Pneumatic, AI Vision, 228-2500)..."
+                  oninput="handleSearch(this.value)"
+                  class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
+                />
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <button onclick="toggleCustomPartBar()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-sm font-bold flex items-center justify-center gap-1.5 shrink-0 transition">
+                <svg class="w-4 h-4 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Custom Part</span>
+              </button>
+            </div>
+
+            <!-- Collapsible Custom Part Form -->
+            <div id="custom-part-bar" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800">
+              <form onsubmit="addCustomPart(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <input id="custom-part-name" type="text" required placeholder="Custom Part Name (e.g., 95979X License Plate or Nylon String)" class="sm:col-span-5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <select id="custom-part-cat" class="sm:col-span-4 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="Beams, Plates & Angles">Beams, Plates &amp; Angles</option>
+                  <option value="Pins & Standoffs">Pins &amp; Standoffs</option>
+                  <option value="Gears, Sprockets & Chains">Gears, Sprockets &amp; Chains</option>
+                  <option value="Shafts & Bushings">Shafts &amp; Bushings</option>
+                  <option value="Wheels">Wheels</option>
+                  <option value="Pneumatics">Pneumatics</option>
+                  <option value="Electronics & Sensors">Electronics &amp; Sensors</option>
+                </select>
+                <div class="sm:col-span-3 flex gap-2">
+                  <input id="custom-part-qty" type="number" min="1" max="999" value="2" class="w-16 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-center font-mono font-bold" />
+                  <button type="submit" class="flex-1 px-3 py-2 rounded-xl bg-vex-blue hover:bg-blue-700 text-white text-sm font-bold transition">Add</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1 pt-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Catalog Filter Sub-header -->
+          <div class="flex items-center justify-between px-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Showing <span id="catalog-count" class="text-slate-900 dark:text-white font-extrabold">0</span> VEX IQ Parts
+            </div>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-slate-600 dark:text-slate-300 font-semibold">
+              <input id="filter-selected-only" type="checkbox" onchange="renderCatalog()" class="rounded text-vex-blue focus:ring-sky-500" />
+              <span>In pick list only</span>
+            </label>
+          </div>
+
+          <!-- Parts Grid -->
+          <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Parts rendered here -->
+          </div>
+        </div>
+
+        <!-- VIEW 2: TEAM 95979X TIERED TAKEOVER SUB-ASSEMBLY PRESETS -->
+        <div id="view-presets" class="ws-view hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 font-mono text-xs font-extrabold">95979X LOADOUTS</span>
+                <h2 class="font-black text-base">Tiered Takeover Sub-Assembly Presets</h2>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Add full robot mechanisms to your active runner pick list in one tap, or save your current cart as a new team preset.
+              </p>
+            </div>
+            <button onclick="saveCurrentCartAsPreset()" class="px-4 py-2.5 rounded-xl bg-vex-blue hover:bg-blue-700 text-white text-xs font-extrabold shrink-0 shadow-sm transition">
+              + Save Current List as Preset
+            </button>
+          </div>
+
+          <div id="presets-grid" class="grid grid-cols-1 gap-4">
+            <!-- Built-in & Team Saved Presets rendered here -->
+          </div>
+        </div>
+
+        <!-- VIEW 3: SHARED TEAM PIT NOTES & BUILD LOG -->
+        <div id="view-notes" class="ws-view hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div>
+              <h2 class="font-black text-base">Team 95979X Pit Notes &amp; Build Log</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Live synced across all teammates' phones &amp; laptops — post part requests, pneumatic pressure checks, or AI Vision tuning notes.
+              </p>
+            </div>
+
+            <form onsubmit="addPitNote(event)" class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="pit-note-input"
+                type="text"
+                required
+                placeholder="Write a note (e.g., 'Need 6 more 1x12 beams for catapult tower' or 'Check 100 PSI gauge before Q12')..."
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-vex-blue hover:bg-blue-700 text-white text-sm font-extrabold shrink-0 transition">
+                Post to Pit Log
+              </button>
+            </form>
+          </div>
+
+          <div id="pit-notes-list" class="space-y-2.5">
+            <!-- Live synced notes rendered here -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN (38%): ACTIVE PICK LIST & MOBILE RUNNER MODE DRAWER -->
+      <aside id="pick-list-drawer" class="fixed inset-0 z-40 lg:static lg:z-auto lg:w-[38%] hidden lg:block bg-slate-100/95 dark:bg-vex-carbon/95 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none p-4 lg:p-0 overflow-y-auto lg:overflow-visible">
+        <div class="lg:sticky lg:top-[7.25rem] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl lg:shadow-sm overflow-hidden flex flex-col max-h-[calc(100vh-2rem)] lg:max-h-[calc(100vh-8.25rem)]">
+
+          <!-- Pick List Header -->
+          <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <span class="w-2.5 h-6 rounded-full bg-amber-500 shrink-0"></span>
+                <input
+                  id="active-list-title"
+                  type="text"
+                  value="95979X Tiered Takeover Pull"
+                  onchange="updateListTitle(this.value)"
+                  title="Click to rename active pick list"
+                  class="font-black text-base bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-sky-500 focus:outline-none truncate w-full"
+                />
+              </div>
+
+              <!-- Mobile Drawer Close Button -->
+              <button onclick="toggleMobileDrawer(false)" class="lg:hidden p-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Runner Mode Progress Bar -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Runner Mode Progress
+                </span>
+                <span id="runner-progress-text" class="font-mono text-slate-700 dark:text-slate-200">0 / 0 pulled</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="runner-progress-bar" class="h-full bg-gradient-to-r from-vex-blue via-sky-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Quick Runner Controls -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <button onclick="saveCurrentCartAsPreset()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 transition">
+                + Save Preset
+              </button>
+              <div class="flex items-center gap-1.5">
+                <button onclick="clearPulledItems()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">
+                  Clear Pulled
+                </button>
+                <button onclick="resetPickList()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-vex-red transition">
+                  Clear All
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grouped Pick List Scroll Area -->
+          <div id="pick-list-body" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Grouped items or empty state rendered here -->
+          </div>
+
+          <!-- Export & Share Footer -->
+          <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/60 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="copyForDiscord()" class="px-3 py-2.5 rounded-xl bg-vex-blue hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Copy for Discord</span>
+              </button>
+
+              <button onclick="shareListLink()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 border border-slate-700 transition">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                <span>Share Link</span>
+              </button>
+            </div>
+
+            <button onclick="printShopSheet()" class="w-full py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span>Print Shop Pick Sheet</span>
+            </button>
+          </div>
+
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- MOBILE FLOATING RUNNER MODE BAR -->
+  <div class="no-print lg:hidden fixed bottom-4 inset-x-4 z-30">
+    <button onclick="toggleMobileDrawer(true)" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-vex-blue to-sky-600 text-white shadow-xl shadow-sky-500/30 flex items-center justify-between font-extrabold">
+      <div class="flex items-center gap-2.5">
+        <span id="mobile-cart-count" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono text-xs font-black">0</span>
+        <span class="text-sm">Open Runner Pick List</span>
+      </div>
+      <span id="mobile-cart-sub" class="text-xs text-sky-100 font-mono">0/0 pulled</span>
+    </button>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="no-print fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200">
+      <span class="w-2 h-2 rounded-full bg-amber-400 dark:bg-vex-blue"></span>
+      <span id="toast-message">Action completed</span>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. EMBEDDED TEAM 95979X FIREBASE REALTIME DATABASE CONFIGURATION
+     * ============================================================================
+     */
+    const TEAM_ID = '95979X';
+    // Normalized without trailing slash as required
+    const FIREBASE_BASE_URL = 'https://x-a7929-default-rtdb.firebaseio.com'.replace(/\/+$/, '');
+    const FIREBASE_TEAM_ENDPOINT = `${FIREBASE_BASE_URL}/teams/${TEAM_ID}.json`;
+    const LOCAL_STORAGE_KEY = 'vex_iq_95979x_pit_hub_v3';
+
+    const TEAM_ROSTER = [
+      { name: 'Braydin', role: 'Coder' },
+      { name: 'Svikruth', role: 'Builder, Driver' },
+      { name: 'Manas', role: 'Coder, Loader' },
+      { name: 'Jacob', role: 'Builder' },
+      { name: 'Shrihan', role: 'Driver' },
+      { name: 'Arush', role: 'Journalist' },
+      { name: 'Samarth', role: 'Journalist' }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. COMPREHENSIVE VEX IQ PARTS CATALOG (85+ OFFICIAL PARTS & SKUS)
+     * ============================================================================
+     */
+    const VEX_IQ_PARTS = [
+      // --- BEAMS, PLATES & ANGLES (26) ---
+      { id: 'beam-1x2', name: '1x2 Beam', sku: '228-2500-001', category: 'Beams, Plates & Angles', spec: '1x2 Pitch' },
+      { id: 'beam-1x4', name: '1x4 Beam', sku: '228-2500-003', category: 'Beams, Plates & Angles', spec: '1x4 Pitch' },
+      { id: 'beam-1x6', name: '1x6 Beam', sku: '228-2500-005', category: 'Beams, Plates & Angles', spec: '1x6 Pitch' },
+      { id: 'beam-1x8', name: '1x8 Beam', sku: '228-2500-007', category: 'Beams, Plates & Angles', spec: '1x8 Pitch' },
+      { id: 'beam-1x10', name: '1x10 Beam', sku: '228-2500-009', category: 'Beams, Plates & Angles', spec: '1x10 Pitch' },
+      { id: 'beam-1x12', name: '1x12 Beam', sku: '228-2500-011', category: 'Beams, Plates & Angles', spec: '1x12 Pitch' },
+      { id: 'beam-1x16', name: '1x16 Beam', sku: '228-2500-013', category: 'Beams, Plates & Angles', spec: '1x16 Pitch' },
+      { id: 'beam-1x20', name: '1x20 Beam', sku: '228-2500-015', category: 'Beams, Plates & Angles', spec: '1x20 Pitch' },
+      { id: 'beam-2x4', name: '2x4 Beam', sku: '228-2500-017', category: 'Beams, Plates & Angles', spec: '2x4 Pitch' },
+      { id: 'beam-2x6', name: '2x6 Beam', sku: '228-2500-019', category: 'Beams, Plates & Angles', spec: '2x6 Pitch' },
+      { id: 'beam-2x8', name: '2x8 Beam', sku: '228-2500-021', category: 'Beams, Plates & Angles', spec: '2x8 Pitch' },
+      { id: 'beam-2x10', name: '2x10 Beam', sku: '228-2500-023', category: 'Beams, Plates & Angles', spec: '2x10 Pitch' },
+      { id: 'beam-2x12', name: '2x12 Beam', sku: '228-2500-025', category: 'Beams, Plates & Angles', spec: '2x12 Pitch' },
+      { id: 'beam-2x16', name: '2x16 Beam', sku: '228-2500-027', category: 'Beams, Plates & Angles', spec: '2x16 Pitch' },
+      { id: 'beam-2x20', name: '2x20 Beam', sku: '228-2500-029', category: 'Beams, Plates & Angles', spec: '2x20 Pitch' },
+      { id: 'plate-4x4', name: '4x4 Plate', sku: '228-2500-031', category: 'Beams, Plates & Angles', spec: '4x4 Plate' },
+      { id: 'plate-4x6', name: '4x6 Plate', sku: '228-2500-032', category: 'Beams, Plates & Angles', spec: '4x6 Plate' },
+      { id: 'plate-4x8', name: '4x8 Plate', sku: '228-2500-033', category: 'Beams, Plates & Angles', spec: '4x8 Plate' },
+      { id: 'plate-4x12', name: '4x12 Plate', sku: '228-2500-035', category: 'Beams, Plates & Angles', spec: '4x12 Plate' },
+      { id: 'angle-2x2', name: '2x2 Right Angle Beam', sku: '228-2500-041', category: 'Beams, Plates & Angles', spec: '90° Angle' },
+      { id: 'angle-3x3', name: '3x3 Right Angle Beam', sku: '228-2500-042', category: 'Beams, Plates & Angles', spec: '90° Angle' },
+      { id: 'angle-4x4', name: '4x4 Right Angle Beam', sku: '228-2500-043', category: 'Beams, Plates & Angles', spec: '90° Angle' },
+      { id: 'offset-1x12', name: '1x12 Offset Beam (90°)', sku: '228-2500-055', category: 'Beams, Plates & Angles', spec: 'Offset' },
+      { id: 'offset-1x16', name: '1x16 Offset Beam (90°)', sku: '228-2500-056', category: 'Beams, Plates & Angles', spec: 'Offset' },
+      { id: 'corner-2x2x2', name: '2x2x2 Corner Connector', sku: '228-2500-075', category: 'Beams, Plates & Angles', spec: '3D Corner' },
+      { id: 'corner-3x3x3', name: '3x3x3 Corner Connector', sku: '228-2500-076', category: 'Beams, Plates & Angles', spec: '3D Corner' },
+
+      // --- PINS & STANDOFFS (13) ---
+      { id: 'pin-1x1', name: '1x1 Connector Pin', sku: '228-2500-061', category: 'Pins & Standoffs', spec: 'Standard Pin' },
+      { id: 'pin-1x2', name: '1x2 Connector Pin', sku: '228-2500-062', category: 'Pins & Standoffs', spec: 'Long Pin' },
+      { id: 'pin-2x2', name: '2x2 Connector Pin', sku: '228-2500-063', category: 'Pins & Standoffs', spec: 'Double Pin' },
+      { id: 'pin-1x1-cap', name: '1x1 Capped Connector Pin', sku: '228-2500-064', category: 'Pins & Standoffs', spec: 'Capped' },
+      { id: 'pin-lock-offset', name: '1x2 Double Offset Lock Pin', sku: '228-2500-069', category: 'Pins & Standoffs', spec: 'Lock Pin' },
+      { id: 'standoff-05', name: '0.5x Pitch Standoff', sku: '228-2500-081', category: 'Pins & Standoffs', spec: '0.5x Pitch' },
+      { id: 'standoff-1', name: '1x Pitch Standoff', sku: '228-2500-082', category: 'Pins & Standoffs', spec: '1x Pitch' },
+      { id: 'standoff-2', name: '2x Pitch Standoff', sku: '228-2500-083', category: 'Pins & Standoffs', spec: '2x Pitch' },
+      { id: 'standoff-4', name: '4x Pitch Standoff', sku: '228-2500-084', category: 'Pins & Standoffs', spec: '4x Pitch' },
+      { id: 'standoff-6', name: '6x Pitch Standoff', sku: '228-2500-085', category: 'Pins & Standoffs', spec: '6x Pitch' },
+      { id: 'standoff-conn', name: 'Standoff Connector', sku: '228-2500-088', category: 'Pins & Standoffs', spec: 'Coupler' },
+      { id: 'collar-std', name: 'Shaft Collar', sku: '228-2500-110', category: 'Pins & Standoffs', spec: 'Collar' },
+      { id: 'collar-rubber', name: 'Rubber Shaft Collar', sku: '228-3616-112', category: 'Pins & Standoffs', spec: 'Grip Collar' },
+
+      // --- GEARS, SPROCKETS & CHAINS (19) ---
+      { id: 'gear-12t', name: '12 Tooth Spur Gear', sku: '228-2500-201', category: 'Gears, Sprockets & Chains', spec: '12T Spur' },
+      { id: 'gear-24t', name: '24 Tooth Spur Gear', sku: '228-2500-202', category: 'Gears, Sprockets & Chains', spec: '24T Spur' },
+      { id: 'gear-36t', name: '36 Tooth Spur Gear', sku: '228-2500-203', category: 'Gears, Sprockets & Chains', spec: '36T Spur' },
+      { id: 'gear-48t', name: '48 Tooth Spur Gear', sku: '228-2500-204', category: 'Gears, Sprockets & Chains', spec: '48T Spur' },
+      { id: 'gear-60t', name: '60 Tooth Spur Gear', sku: '228-2500-205', category: 'Gears, Sprockets & Chains', spec: '60T Spur' },
+      { id: 'bevel-12t', name: '12 Tooth Bevel Gear', sku: '228-2500-211', category: 'Gears, Sprockets & Chains', spec: '12T Bevel' },
+      { id: 'bevel-24t', name: '24 Tooth Bevel Gear', sku: '228-2500-212', category: 'Gears, Sprockets & Chains', spec: '24T Bevel' },
+      { id: 'bevel-36t', name: '36 Tooth Bevel Gear', sku: '228-2500-213', category: 'Gears, Sprockets & Chains', spec: '36T Bevel' },
+      { id: 'gear-crown', name: 'Crown Gear (24T)', sku: '228-2500-215', category: 'Gears, Sprockets & Chains', spec: '90° Crown' },
+      { id: 'gear-worm', name: 'Worm Gear', sku: '228-2500-218', category: 'Gears, Sprockets & Chains', spec: 'Worm Drive' },
+      { id: 'gear-diff', name: 'Differential Gear Carrier', sku: '228-2500-220', category: 'Gears, Sprockets & Chains', spec: 'Differential' },
+      { id: 'sprocket-8t', name: '8 Tooth Sprocket', sku: '228-2500-231', category: 'Gears, Sprockets & Chains', spec: '8T Sprocket' },
+      { id: 'sprocket-16t', name: '16 Tooth Sprocket', sku: '228-2500-232', category: 'Gears, Sprockets & Chains', spec: '16T Sprocket' },
+      { id: 'sprocket-24t', name: '24 Tooth Sprocket', sku: '228-2500-233', category: 'Gears, Sprockets & Chains', spec: '24T Sprocket' },
+      { id: 'sprocket-32t', name: '32 Tooth Sprocket', sku: '228-2500-234', category: 'Gears, Sprockets & Chains', spec: '32T Sprocket' },
+      { id: 'sprocket-40t', name: '40 Tooth Sprocket', sku: '228-2500-235', category: 'Gears, Sprockets & Chains', spec: '40T Sprocket' },
+      { id: 'chain-link', name: 'Tank Tread / Chain Link', sku: '228-2500-240', category: 'Gears, Sprockets & Chains', spec: 'Chain Link' },
+      { id: 'intake-flap', name: 'Intake Tread Flap Attachment', sku: '228-2500-245', category: 'Gears, Sprockets & Chains', spec: 'Intake Flap' },
+      { id: 'rack-gear', name: 'Linear Rack Gear', sku: '228-2500-251', category: 'Gears, Sprockets & Chains', spec: 'Linear Rack' },
+
+      // --- SHAFTS & BUSHINGS (13) ---
+      { id: 'shaft-2x', name: '2x Pitch Shaft', sku: '228-2500-101', category: 'Shafts & Bushings', spec: '2x Pitch' },
+      { id: 'shaft-3x', name: '3x Pitch Shaft', sku: '228-2500-102', category: 'Shafts & Bushings', spec: '3x Pitch' },
+      { id: 'shaft-4x', name: '4x Pitch Shaft', sku: '228-2500-103', category: 'Shafts & Bushings', spec: '4x Pitch' },
+      { id: 'shaft-5x', name: '5x Pitch Shaft', sku: '228-2500-104', category: 'Shafts & Bushings', spec: '5x Pitch' },
+      { id: 'shaft-6x', name: '6x Pitch Shaft', sku: '228-2500-105', category: 'Shafts & Bushings', spec: '6x Pitch' },
+      { id: 'shaft-8x', name: '8x Pitch Shaft', sku: '228-2500-106', category: 'Shafts & Bushings', spec: '8x Pitch' },
+      { id: 'shaft-10x', name: '10x Pitch Shaft', sku: '228-2500-107', category: 'Shafts & Bushings', spec: '10x Pitch' },
+      { id: 'shaft-12x', name: '12x Pitch Shaft', sku: '228-2500-108', category: 'Shafts & Bushings', spec: '12x Pitch' },
+      { id: 'shaft-16x', name: '16x Pitch Metal Shaft', sku: '228-3616-109', category: 'Shafts & Bushings', spec: '16x Metal' },
+      { id: 'shaft-cap-4x', name: '4x Capped Pitch Shaft', sku: '228-2500-115', category: 'Shafts & Bushings', spec: 'Capped 4x' },
+      { id: 'shaft-cap-6x', name: '6x Capped Pitch Shaft', sku: '228-2500-116', category: 'Shafts & Bushings', spec: 'Capped 6x' },
+      { id: 'shaft-lock', name: '2x2 Shaft Lock Plate', sku: '228-2500-120', category: 'Shafts & Bushings', spec: 'Lock Plate' },
+      { id: 'shaft-bushing', name: '1x1 Shaft Bushing', sku: '228-2500-122', category: 'Shafts & Bushings', spec: 'Bushing' },
+
+      // --- WHEELS (7) ---
+      { id: 'wheel-200-omni', name: '200mm Travel Omni-Directional Wheel', sku: '228-2500-301', category: 'Wheels', spec: '200mm Omni' },
+      { id: 'wheel-200-trac', name: '200mm Travel Traction Wheel', sku: '228-2500-302', category: 'Wheels', spec: '200mm Traction' },
+      { id: 'wheel-250-omni', name: '250mm Travel Omni-Directional Wheel', sku: '228-3616-305', category: 'Wheels', spec: '250mm Omni' },
+      { id: 'wheel-100', name: '100mm Travel Wheel & Tire', sku: '228-2500-308', category: 'Wheels', spec: '100mm Wheel' },
+      { id: 'roller-intake', name: 'Small Intake Roller / Pulley', sku: '228-2500-315', category: 'Wheels', spec: 'Intake Roller' },
+      { id: 'band-32', name: '#32 Rubber Band (VEX Legal)', sku: '228-2500-320', category: 'Wheels', spec: '#32 Band' },
+      { id: 'band-64', name: '#64 Rubber Band (VEX Legal)', sku: '228-2500-321', category: 'Wheels', spec: '#64 Band' },
+
+      // --- PNEUMATICS (7) ---
+      { id: 'pneu-tank', name: 'Pneumatic Air Tank (100 PSI Max)', sku: '228-8795-001', category: 'Pneumatics', spec: 'Air Reservoir' },
+      { id: 'pneu-cyl-2', name: 'Double Acting Pneumatic Cylinder (2-Pitch)', sku: '228-8795-002', category: 'Pneumatics', spec: '2-Pitch Stroke' },
+      { id: 'pneu-cyl-4', name: 'Double Acting Pneumatic Cylinder (4-Pitch)', sku: '228-8795-003', category: 'Pneumatics', spec: '4-Pitch Stroke' },
+      { id: 'pneu-solenoid', name: 'Pneumatic Solenoid / Control Valve', sku: '228-8795-004', category: 'Pneumatics', spec: 'Smart Valve' },
+      { id: 'pneu-pump', name: 'Pneumatic Air Hand Pump w/ Gauge', sku: '228-8795-005', category: 'Pneumatics', spec: 'Pump' },
+      { id: 'pneu-tube', name: 'Pneumatic Air Tubing (250mm)', sku: '228-8795-006', category: 'Pneumatics', spec: '4mm Tubing' },
+      { id: 'pneu-tee', name: 'Pneumatic T-Fitting / Straight Connector', sku: '228-8795-007', category: 'Pneumatics', spec: 'Fittings' },
+
+      // --- ELECTRONICS & SENSORS (15) ---
+      { id: 'elec-brain2', name: 'VEX IQ Robot Brain (Gen 2)', sku: '228-6470', category: 'Electronics & Sensors', spec: '12 Smart Ports' },
+      { id: 'elec-motor', name: 'VEX IQ Smart Motor', sku: '228-2560', category: 'Electronics & Sensors', spec: 'Smart Motor' },
+      { id: 'elec-battery', name: 'Robot Battery Li-Ion (2000mAh)', sku: '228-7045', category: 'Electronics & Sensors', spec: 'Gen 2 Li-Ion' },
+      { id: 'elec-ctrl', name: 'VEX IQ Controller (Gen 2)', sku: '228-6480', category: 'Electronics & Sensors', spec: 'Wireless' },
+      { id: 'elec-aivision', name: 'AI Vision Sensor (AprilTag & Color)', sku: '276-8659', category: 'Electronics & Sensors', spec: 'AI Vision' },
+      { id: 'elec-optical', name: 'Optical Sensor', sku: '228-7085', category: 'Electronics & Sensors', spec: 'Color/Proximity' },
+      { id: 'elec-dist2', name: 'Distance Sensor (Gen 2)', sku: '228-7065', category: 'Electronics & Sensors', spec: 'Laser TOF' },
+      { id: 'elec-bumper', name: 'Bumper Switch', sku: '228-2677', category: 'Electronics & Sensors', spec: 'Limit Switch' },
+      { id: 'elec-touchled', name: 'Touch LED', sku: '228-3010', category: 'Electronics & Sensors', spec: 'RGB Touch' },
+      { id: 'elec-inertial', name: 'Inertial Sensor (Standalone)', sku: '228-7055', category: 'Electronics & Sensors', spec: 'Gyro/Accel' },
+      { id: 'cable-100', name: 'Smart Cable 100mm', sku: '228-2780-001', category: 'Electronics & Sensors', spec: '100mm' },
+      { id: 'cable-200', name: 'Smart Cable 200mm', sku: '228-2780-002', category: 'Electronics & Sensors', spec: '200mm' },
+      { id: 'cable-300', name: 'Smart Cable 300mm', sku: '228-2780-003', category: 'Electronics & Sensors', spec: '300mm' },
+      { id: 'cable-400', name: 'Smart Cable 400mm', sku: '228-2780-004', category: 'Electronics & Sensors', spec: '400mm' },
+      { id: 'cable-600', name: 'Smart Cable 600mm', sku: '228-2780-006', category: 'Electronics & Sensors', spec: '600mm' }
+    ];
+
+    const CATEGORIES = [
+      'All Parts',
+      'Beams, Plates & Angles',
+      'Pins & Standoffs',
+      'Gears, Sprockets & Chains',
+      'Shafts & Bushings',
+      'Wheels',
+      'Pneumatics',
+      'Electronics & Sensors'
+    ];
+
+    /**
+     * ============================================================================
+     * 3. BUILT-IN TEAM 95979X TIERED TAKEOVER SUB-ASSEMBLY PRESETS
+     * ============================================================================
+     */
+    const BUILTIN_PRESETS = [
+      {
+        id: 'preset-drivetrain',
+        title: '4-Motor Arcade Drivetrain',
+        tag: 'Chassis & Mobility',
+        description: 'Rigid 2x16 boxed chassis with 4 Smart Motors, 200mm Omni/Traction mix, and 36T geared drive.',
+        isBuiltin: true,
+        items: {
+          'beam-2x16': 4,
+          'beam-2x12': 4,
+          'beam-2x8': 2,
+          'corner-2x2x2': 4,
+          'elec-motor': 4,
+          'wheel-200-omni': 2,
+          'wheel-200-trac': 2,
+          'gear-36t': 8,
+          'shaft-8x': 4,
+          'shaft-4x': 4,
+          'collar-rubber': 8,
+          'pin-1x1': 32,
+          'pin-1x2': 16,
+          'cable-300': 4
+        }
+      },
+      {
+        id: 'preset-catapult',
+        title: 'Pneumatic Catapult & Latch',
+        tag: 'Launcher Mechanism',
+        description: 'Elastic-powered throwing arm with 2-pitch pneumatic cylinder lock/release, air tank, and #64 bands.',
+        isBuiltin: true,
+        items: {
+          'beam-1x16': 4,
+          'beam-1x12': 4,
+          'angle-4x4': 4,
+          'pneu-tank': 1,
+          'pneu-solenoid': 1,
+          'pneu-cyl-2': 1,
+          'pneu-tube': 2,
+          'pneu-tee': 1,
+          'band-64': 8,
+          'band-32': 6,
+          'shaft-10x': 2,
+          'shaft-lock': 4,
+          'collar-std': 6,
+          'pin-1x1': 24,
+          'pin-lock-offset': 8,
+          'cable-200': 1
+        }
+      },
+      {
+        id: 'preset-intake-vision',
+        title: 'Beanbag Intake & AI Vision Mount',
+        tag: 'Intake & AprilTags',
+        description: 'Motorized chain/flap roller intake to feed beanbags into the catapult + anti-vibration AI Vision Sensor mount.',
+        isBuiltin: true,
+        items: {
+          'elec-motor': 1,
+          'elec-aivision': 1,
+          'elec-dist2': 1,
+          'sprocket-16t': 4,
+          'chain-link': 36,
+          'intake-flap': 8,
+          'roller-intake': 4,
+          'beam-1x12': 4,
+          'beam-2x6': 2,
+          'standoff-4': 4,
+          'standoff-2': 4,
+          'shaft-12x': 2,
+          'pin-1x1': 20,
+          'cable-400': 2
+        }
+      },
+      {
+        id: 'preset-pit-spares',
+        title: 'Competition Pit Spare Kit',
+        tag: 'Tournament Match Bag',
+        description: 'Essential field-repair bag: extra pins, rubber shaft collars, #64 bands, smart cables, and hand pump.',
+        isBuiltin: true,
+        items: {
+          'pin-1x1': 40,
+          'pin-1x2': 20,
+          'pin-2x2': 12,
+          'collar-rubber': 12,
+          'band-64': 12,
+          'band-32': 12,
+          'pneu-pump': 1,
+          'pneu-tube': 2,
+          'cable-200': 2,
+          'cable-300': 2,
+          'elec-battery': 2
+        }
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 4. APPLICATION STATE & FIREBASE REALTIME SYNC ENGINE
+     * ============================================================================
+     */
+    let state = {
+      user: {
+        name: '',
+        role: 'Builder'
+      },
+      activeTab: 'catalog',
+      searchQuery: '',
+      activeCategory: 'All Parts',
+      listTitle: '95979X Tiered Takeover Pull',
+      cart: {}, // { partId: { qty: number, pulled: boolean, updatedBy: string } }
+      customParts: [],
+      customPresets: [],
+      pitNotes: [],
+      lastUpdated: 0
+    };
+
+    let isOnlineSynced = false;
+    let pollInterval = null;
+    let isPushing = false;
+
+    /**
+     * Inline SVG Icons per VEX IQ Category
+     */
+    function getCategorySVG(category) {
+      switch (category) {
+        case 'Beams, Plates & Angles':
+          return `<svg class="w-6 h-6 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="8" width="20" height="8" rx="2"></rect>
+            <circle cx="6" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="10" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="14" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="18" cy="12" r="1.2" fill="currentColor"></circle>
+          </svg>`;
+        case 'Pins & Standoffs':
+          return `<svg class="w-6 h-6 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="3" width="6" height="18" rx="1.5"></rect>
+            <line x1="7" y1="12" x2="17" y2="12" stroke-width="2.5"></line>
+          </svg>`;
+        case 'Gears, Sprockets & Chains':
+          return `<svg class="w-6 h-6 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>`;
+        case 'Shafts & Bushings':
+          return `<svg class="w-6 h-6 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="20" x2="20" y2="4" stroke-width="3" stroke-linecap="round"></line>
+            <rect x="9" y="9" width="6" height="6" rx="1" transform="rotate(-45 12 12)"></rect>
+          </svg>`;
+        case 'Wheels':
+          return `<svg class="w-6 h-6 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="3" x2="12" y2="8"></line>
+            <line x1="12" y1="16" x2="12" y2="21"></line>
+          </svg>`;
+        case 'Pneumatics':
+          return `<svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="8" width="12" height="8" rx="2"></rect>
+            <line x1="15" y1="12" x2="22" y2="12" stroke-width="2.5"></line>
+            <line x1="22" y1="9" x2="22" y2="15" stroke-width="2.5"></line>
+          </svg>`;
+        default:
+          return `<svg class="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+          </svg>`;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. INITIALIZATION, LOCAL STORAGE & FIREBASE SYNC
+     * ============================================================================
+     */
+    function initApp() {
+      // Default to dark pit-crew dashboard theme unless explicitly toggled light
+      const savedTheme = localStorage.getItem('vex_iq_95979x_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+
+      // Load local cached state
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (err) {
+        console.warn('Local cache read error:', err);
+      }
+
+      // Check URL hash for shared lists (#list=...)
+      importFromUrlHash();
+
+      // Render teammate pills in sign-in gate
+      renderTeammatePills();
+
+      // Show Team 95979X sign-in gate if no teammate is stored yet
+      if (!state.user || !state.user.name) {
+        openGateModal(true);
+      } else {
+        updateUserHeader();
+      }
+
+      document.getElementById('active-list-title').value = state.listTitle;
+      renderCategoryPills();
+      renderCatalog();
+      renderPresets();
+      renderPitNotes();
+      renderPickList();
+
+      // Start live Firebase Realtime Database sync & polling
+      pullFromFirebase(true);
+      pollInterval = setInterval(() => pullFromFirebase(false), 3500);
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+          user: state.user,
+          listTitle: state.listTitle,
+          cart: state.cart,
+          customParts: state.customParts,
+          customPresets: state.customPresets,
+          pitNotes: state.pitNotes,
+          lastUpdated: state.lastUpdated
+        }));
+      } catch (err) {
+        console.warn('Local cache save error:', err);
+      }
+    }
+
+    function setSyncStatus(status, label) {
+      const pill = document.getElementById('sync-pill');
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      text.textContent = label;
+
+      pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ';
+      dot.className = 'w-2 h-2 rounded-full ';
+
+      if (status === 'live') {
+        pill.className += 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
+        dot.className += 'bg-emerald-500 animate-pulse';
+      } else if (status === 'syncing') {
+        pill.className += 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30';
+        dot.className += 'bg-sky-500 animate-ping';
+      } else {
+        pill.className += 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30';
+        dot.className += 'bg-amber-500';
+      }
+    }
+
+    async function pushToFirebase() {
+      state.lastUpdated = Date.now();
+      saveLocal();
+      isPushing = true;
+      setSyncStatus('syncing', 'Syncing...');
+
+      try {
+        const res = await fetch(FIREBASE_TEAM_ENDPOINT, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            team: TEAM_ID,
+            listTitle: state.listTitle,
+            cart: state.cart,
+            customParts: state.customParts,
+            customPresets: state.customPresets,
+            pitNotes: state.pitNotes,
+            lastUpdated: state.lastUpdated,
+            lastEditor: state.user.name || '95979X'
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        isOnlineSynced = true;
+        setSyncStatus('live', 'Live Sync • 95979X');
+        const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        document.getElementById('last-synced-label').textContent = `Synced ${ts}`;
+      } catch (err) {
+        isOnlineSynced = false;
+        setSyncStatus('offline', 'Local Fallback');
+      } finally {
+        isPushing = false;
+      }
+    }
+
+    async function pullFromFirebase(isInitial = false) {
+      if (isPushing) return;
+      try {
+        const res = await fetch(FIREBASE_TEAM_ENDPOINT, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remote = await res.json();
+
+        isOnlineSynced = true;
+        setSyncStatus('live', 'Live Sync • 95979X');
+
+        if (!remote) {
+          // Initialize cloud node if empty and we have local data
+          if (Object.keys(state.cart).length > 0 || state.pitNotes.length > 0) {
+            await pushToFirebase();
+          }
+          return;
+        }
+
+        // Apply remote state if newer than our local timestamp
+        if (remote.lastUpdated && remote.lastUpdated > (state.lastUpdated || 0)) {
+          state.listTitle = remote.listTitle || state.listTitle;
+          state.cart = remote.cart || {};
+          state.customParts = Array.isArray(remote.customParts) ? remote.customParts : [];
+          state.customPresets = Array.isArray(remote.customPresets) ? remote.customPresets : [];
+          state.pitNotes = Array.isArray(remote.pitNotes) ? remote.pitNotes : [];
+          state.lastUpdated = remote.lastUpdated;
+
+          saveLocal();
+          document.getElementById('active-list-title').value = state.listTitle;
+          renderCatalog();
+          renderPresets();
+          renderPitNotes();
+          renderPickList();
+
+          const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          document.getElementById('last-synced-label').textContent = `Synced ${ts}`;
+        } else if (isInitial) {
+          const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          document.getElementById('last-synced-label').textContent = `Connected ${ts}`;
+        }
+      } catch (err) {
+        isOnlineSynced = false;
+        setSyncStatus('offline', 'Local Fallback');
+      }
+    }
+
+    function forceSyncNow() {
+      pullFromFirebase(true);
+      showToast('Checked Firebase Realtime Database for Team 95979X updates');
+    }
+
+    /**
+     * ============================================================================
+     * 6. TEAM 95979X GATE / SIGN-IN MODAL
+     * ============================================================================
+     */
+    function renderTeammatePills() {
+      const container = document.getElementById('teammate-pills');
+      container.innerHTML = TEAM_ROSTER.map(member => `
+        <button
+          type="button"
+          onclick="selectTeammatePill('${member.name}', '${member.role}')"
+          class="teammate-pill py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-sky-500 hover:bg-sky-500/10 transition flex items-center justify-between gap-2 text-left"
+        >
+          <span class="text-xs sm:text-sm font-extrabold">${member.name}</span>
+          <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-bold shrink-0">${member.role}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectTeammatePill(name, role) {
+      document.getElementById('gate-user-name').value = name;
+      document.getElementById('gate-user-role').value = role;
+      state.user = { name, role };
+      saveLocal();
+      updateUserHeader();
+      closeGateModal();
+      showToast(`Signed in as ${name} (${role}) — Team 95979X`);
+    }
+
+    function openGateModal(forced = false) {
+      const modal = document.getElementById('team-gate-modal');
+      const closeBtn = document.getElementById('close-gate-btn');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (state.user && state.user.name) {
+        document.getElementById('gate-user-name').value = state.user.name;
+        document.getElementById('gate-user-role').value = state.user.role || 'Builder';
+        closeBtn.classList.remove('hidden');
+      } else if (!forced) {
+        closeBtn.classList.remove('hidden');
+      } else {
+        closeBtn.classList.add('hidden');
+      }
+    }
+
+    function closeGateModal() {
+      if (!state.user || !state.user.name) return;
+      const modal = document.getElementById('team-gate-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitTeamGate(e) {
+      e.preventDefault();
+      const name = document.getElementById('gate-user-name').value.trim();
+      const role = document.getElementById('gate-user-role').value.trim() || 'Builder';
+      if (!name) return;
+
+      state.user = { name, role };
+      saveLocal();
+      updateUserHeader();
+      closeGateModal();
+      showToast(`Signed in as ${name} (${role}) — Team 95979X`);
+    }
+
+    function updateUserHeader() {
+      const label = document.getElementById('header-user-name');
+      label.textContent = state.user.name ? `${state.user.name} • ${state.user.role}` : 'Sign In';
+    }
+
+    /**
+     * ============================================================================
+     * 7. NAVIGATION TABS & THEME TOGGLE
+     * ============================================================================
+     */
+    function switchWorkspaceTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.ws-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.ws-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-vex-blue', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'dark:text-slate-300');
+      });
+      const activeBtn = document.getElementById(`nav-tab-${tab}`);
+      activeBtn.classList.add('bg-vex-blue', 'text-white', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('vex_iq_95979x_theme', isDark ? 'dark' : 'light');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2800);
+    }
+
+    /**
+     * ============================================================================
+     * 8. PARTS CATALOG, SEARCH & QUANTITY CONTROLS
+     * ============================================================================
+     */
+    function getAllParts() {
+      return [...state.customParts, ...VEX_IQ_PARTS];
+    }
+
+    function getPartById(id) {
+      return getAllParts().find(p => p.id === id);
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeCategory === cat;
+        const cls = active
+          ? 'bg-vex-blue text-white border-vex-blue shadow-sm'
+          : 'bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
+        return `
+          <button
+            onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border whitespace-nowrap transition ${cls}"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.activeCategory = cat;
+      renderCategoryPills();
+      renderCatalog();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', state.searchQuery.length === 0);
+      renderCatalog();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch('');
+      input.focus();
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      const selectedOnly = document.getElementById('filter-selected-only').checked;
+      const filtered = getAllParts().filter(part => {
+        const matchesCat = state.activeCategory === 'All Parts' || part.category === state.activeCategory;
+        const q = state.searchQuery;
+        const matchesQuery = !q ||
+          part.name.toLowerCase().includes(q) ||
+          part.sku.toLowerCase().includes(q) ||
+          part.spec.toLowerCase().includes(q) ||
+          part.category.toLowerCase().includes(q);
+        const inCart = (state.cart[part.id]?.qty || 0) > 0;
+        return matchesCat && matchesQuery && (!selectedOnly || inCart);
+      });
+
+      document.getElementById('catalog-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+            <div class="text-base font-extrabold">No matching VEX IQ parts found</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Try searching another size or click "+ Custom Part" to add it for Team 95979X.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(part => {
+        const qty = state.cart[part.id]?.qty || 0;
+        const selected = qty > 0;
+        const cardStyle = selected
+          ? 'border-sky-500 ring-1 ring-sky-500/40 bg-sky-500/5 dark:bg-sky-950/25'
+          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700';
+
+        return `
+          <div class="rounded-2xl p-3.5 border ${cardStyle} shadow-sm flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800/90 flex items-center justify-center shrink-0">
+                ${getCategorySVG(part.category)}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm leading-snug truncate" title="${part.name}">${part.name}</div>
+                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[10px] font-semibold text-slate-600 dark:text-slate-400">
+                    ${part.sku}
+                  </span>
+                  <span class="px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10px] font-bold">
+                    ${part.spec}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              ${qty > 0 ? `
+                <button onclick="updatePartQty('${part.id}', ${qty - 1})" aria-label="Decrease quantity" class="w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-extrabold text-base flex items-center justify-center transition">
+                  &minus;
+                </button>
+                <input
+                  type="number"
+                  min="0"
+                  max="999"
+                  value="${qty}"
+                  onchange="updatePartQty('${part.id}', parseInt(this.value || 0, 10))"
+                  class="w-10 h-8 text-center font-mono font-bold text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+                <button onclick="updatePartQty('${part.id}', ${qty + 1})" aria-label="Increase quantity" class="w-8 h-8 rounded-xl bg-vex-blue hover:bg-blue-700 text-white font-extrabold text-base flex items-center justify-center transition">
+                  +
+                </button>
+              ` : `
+                <button onclick="updatePartQty('${part.id}', 1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-vex-blue text-slate-700 hover:text-white dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-vex-blue text-xs font-extrabold transition">
+                  + Add
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePartQty(partId, newQty) {
+      const sanitized = Math.max(0, Math.min(999, isNaN(newQty) ? 0 : newQty));
+      if (sanitized === 0) {
+        delete state.cart[partId];
+      } else {
+        const pulled = state.cart[partId]?.pulled || false;
+        state.cart[partId] = {
+          qty: sanitized,
+          pulled,
+          updatedBy: state.user.name || '95979X'
+        };
+      }
+      renderCatalog();
+      renderPickList();
+      pushToFirebase();
+    }
+
+    function togglePartPulled(partId) {
+      if (!state.cart[partId]) return;
+      state.cart[partId].pulled = !state.cart[partId].pulled;
+      state.cart[partId].updatedBy = state.user.name || '95979X';
+      renderPickList();
+      pushToFirebase();
+    }
+
+    function toggleCustomPartBar() {
+      const bar = document.getElementById('custom-part-bar');
+      bar.classList.toggle('hidden');
+      if (!bar.classList.contains('hidden')) {
+        document.getElementById('custom-part-name').focus();
+      }
+    }
+
+    function addCustomPart(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('custom-part-name');
+      const catInput = document.getElementById('custom-part-cat');
+      const qtyInput = document.getElementById('custom-part-qty');
+
+      const name = nameInput.value.trim();
+      const category = catInput.value;
+      const qty = Math.max(1, parseInt(qtyInput.value || '1', 10));
+      if (!name) return;
+
+      const id = 'custom-' + Date.now();
+      state.customParts.unshift({
+        id,
+        name,
+        sku: '95979X-CUSTOM',
+        category,
+        spec: 'Custom Part'
+      });
+      state.cart[id] = { qty, pulled: false, updatedBy: state.user.name || '95979X' };
+
+      nameInput.value = '';
+      qtyInput.value = '2';
+      document.getElementById('custom-part-bar').classList.add('hidden');
+
+      renderCatalog();
+      renderPickList();
+      pushToFirebase();
+      showToast(`Added "${name}" (${qty}x) to Team 95979X pick list`);
+    }
+
+    /**
+     * ============================================================================
+     * 9. SUB-ASSEMBLY PRESETS (TIERED TAKEOVER LOADOUTS)
+     * ============================================================================
+     */
+    function renderPresets() {
+      const grid = document.getElementById('presets-grid');
+      const allPresets = [...state.customPresets, ...BUILTIN_PRESETS];
+
+      grid.innerHTML = allPresets.map(preset => {
+        const entries = Object.entries(preset.items || {});
+        const uniqueCount = entries.length;
+        const totalPieces = entries.reduce((sum, [, q]) => sum + q, 0);
+
+        const previewTags = entries.slice(0, 6).map(([pid, q]) => {
+          const p = getPartById(pid);
+          return p ? `<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-medium">${q}&times; ${p.name}</span>` : '';
+        }).join('');
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-sky-500/15 text-sky-600 dark:text-sky-400">
+                    ${preset.tag || 'Saved Preset'}
+                  </span>
+                  <span class="text-xs font-mono text-slate-400">${uniqueCount} items • ${totalPieces} pcs</span>
+                </div>
+                <h3 class="font-black text-base mt-1">${preset.title}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${preset.description || 'Team 95979X custom saved sub-assembly'}</p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="applyPreset('${preset.id}', 'merge')" class="px-3.5 py-2 rounded-xl bg-vex-blue hover:bg-blue-700 text-white text-xs font-extrabold transition">
+                  + Add to Pick List
+                </button>
+                <button onclick="applyPreset('${preset.id}', 'replace')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">
+                  Replace List
+                </button>
+                ${!preset.isBuiltin ? `
+                  <button onclick="deleteCustomPreset('${preset.id}')" aria-label="Delete preset" class="p-2 rounded-xl text-slate-400 hover:text-vex-red hover:bg-red-500/10">
+                    &times;
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${previewTags}
+              ${uniqueCount > 6 ? `<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-400">+${uniqueCount - 6} more</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyPreset(presetId, mode = 'merge') {
+      const allPresets = [...state.customPresets, ...BUILTIN_PRESETS];
+      const preset = allPresets.find(p => p.id === presetId);
+      if (!preset) return;
+
+      if (mode === 'replace') {
+        state.cart = {};
+        state.listTitle = preset.title;
+        document.getElementById('active-list-title').value = state.listTitle;
+      }
+
+      Object.entries(preset.items).forEach(([partId, qty]) => {
+        const currentQty = state.cart[partId]?.qty || 0;
+        state.cart[partId] = {
+          qty: currentQty + qty,
+          pulled: false,
+          updatedBy: state.user.name || '95979X'
+        };
+      });
+
+      renderCatalog();
+      renderPickList();
+      pushToFirebase();
+      showToast(`${mode === 'replace' ? 'Loaded' : 'Added'} "${preset.title}" to Pick List!`);
+    }
+
+    function saveCurrentCartAsPreset() {
+      const entries = Object.entries(state.cart).filter(([, d]) => d.qty > 0);
+      if (entries.length === 0) {
+        showToast('Add parts to your pick list first before saving a preset!');
+        return;
+      }
+
+      const itemsMap = {};
+      entries.forEach(([id, d]) => {
+        itemsMap[id] = d.qty;
+      });
+
+      state.customPresets.unshift({
+        id: 'custom-preset-' + Date.now(),
+        title: state.listTitle || '95979X Sub-Assembly',
+        tag: `Saved by ${state.user.name || '95979X'}`,
+        description: `Saved on ${new Date().toLocaleDateString()}`,
+        isBuiltin: false,
+        items: itemsMap
+      });
+
+      renderPresets();
+      pushToFirebase();
+      showToast(`Saved "${state.listTitle}" to 95979X Sub-Assemblies!`);
+    }
+
+    function deleteCustomPreset(id) {
+      state.customPresets = state.customPresets.filter(p => p.id !== id);
+      renderPresets();
+      pushToFirebase();
+      showToast('Deleted custom preset');
+    }
+
+    /**
+     * ============================================================================
+     * 10. PIT NOTES & BUILD LOG (SYNCED LIVE TO FIREBASE)
+     * ============================================================================
+     */
+    function addPitNote(e) {
+      e.preventDefault();
+      const input = document.getElementById('pit-note-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.pitNotes.unshift({
+        id: 'note-' + Date.now(),
+        author: state.user.name || '95979X Member',
+        role: state.user.role || 'Builder',
+        text,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      input.value = '';
+      renderPitNotes();
+      pushToFirebase();
+      showToast('Posted note to Team 95979X Pit Log');
+    }
+
+    function deletePitNote(id) {
+      state.pitNotes = state.pitNotes.filter(n => n.id !== id);
+      renderPitNotes();
+      pushToFirebase();
+    }
+
+    function renderPitNotes() {
+      const list = document.getElementById('pit-notes-list');
+      document.getElementById('notes-badge').textContent = state.pitNotes.length;
+
+      if (state.pitNotes.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
+            No pit notes yet. Post a build update, AI Vision Sensor check, or spare parts request for Team 95979X!
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.pitNotes.map(note => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap text-xs">
+              <span class="font-extrabold text-sky-600 dark:text-sky-400">${note.author}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">${note.role}</span>
+              <span class="font-mono text-[10px] text-slate-400">${note.timestamp}</span>
+            </div>
+            <p class="text-sm mt-1.5 leading-relaxed">${note.text}</p>
+          </div>
+          <button onclick="deletePitNote('${note.id}')" aria-label="Delete note" class="text-slate-400 hover:text-vex-red text-base px-1.5">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 11. ACTIVE PICK LIST, RUNNER MODE, DISCORD COPY, SHARE LINK & PRINT
+     * ============================================================================
+     */
+    function renderPickList() {
+      const body = document.getElementById('pick-list-body');
+      const entries = Object.entries(state.cart)
+        .map(([id, data]) => ({ part: getPartById(id), id, ...data }))
+        .filter(item => item.part && item.qty > 0);
+
+      const totalUnique = entries.length;
+      const pulledUnique = entries.filter(i => i.pulled).length;
+      const totalPieces = entries.reduce((sum, i) => sum + i.qty, 0);
+      const pulledPieces = entries.filter(i => i.pulled).reduce((sum, i) => sum + i.qty, 0);
+
+      const pct = totalUnique === 0 ? 0 : Math.round((pulledUnique / totalUnique) * 100);
+      document.getElementById('runner-progress-text').textContent = `${pulledUnique}/${totalUnique} items (${pulledPieces}/${totalPieces} pcs)`;
+      document.getElementById('runner-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('mobile-cart-count').textContent = totalPieces;
+      document.getElementById('mobile-cart-sub').textContent = `${pulledUnique}/${totalUnique} pulled`;
+
+      if (entries.length === 0) {
+        body.innerHTML = `
+          <div class="py-12 px-4 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-sky-500">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </div>
+            <div class="font-extrabold text-sm">Team 95979X Pick List is Empty</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+              Tap <strong>"+ Add"</strong> on parts in the catalog or load a <strong>Tiered Takeover Sub-Assembly</strong> preset to start pulling parts.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // Group items by category so runner pulls bin-by-bin efficiently
+      const grouped = {};
+      entries.forEach(item => {
+        const cat = item.part.category;
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(item);
+      });
+
+      body.innerHTML = Object.entries(grouped).map(([category, items]) => `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
+            <span>${category}</span>
+            <span class="font-mono">${items.filter(i => i.pulled).length}/${items.length}</span>
+          </div>
+          <div class="space-y-1.5">
+            ${items.map(item => `
+              <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition ${
+                item.pulled
+                  ? 'bg-emerald-500/10 border-emerald-500/30 opacity-75'
+                  : 'bg-slate-50 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800'
+              }">
+                <!-- Large Tap-Friendly Runner Checkbox -->
+                <button
+                  onclick="togglePartPulled('${item.id}')"
+                  aria-label="Mark ${item.part.name} as pulled"
+                  class="w-8 h-8 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${
+                    item.pulled
+                      ? 'bg-emerald-500 border-emerald-500 text-white'
+                      : 'border-slate-300 dark:border-slate-600 hover:border-sky-500 bg-white dark:bg-slate-900'
+                  }"
+                >
+                  ${item.pulled ? `
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  ` : ''}
+                </button>
+
+                <div onclick="togglePartPulled('${item.id}')" class="flex-1 min-w-0 cursor-pointer select-none">
+                  <div class="text-xs sm:text-sm font-bold leading-tight truncate ${item.pulled ? 'line-through text-slate-500' : ''}">
+                    <span class="font-mono text-sky-600 dark:text-sky-400 mr-1">${item.qty}&times;</span>${item.part.name}
+                  </div>
+                  <div class="text-[10px] font-mono text-slate-400 mt-0.5">${item.part.sku}</div>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="updatePartQty('${item.id}', ${item.qty - 1})" class="w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-extrabold flex items-center justify-center">&minus;</button>
+                  <button onclick="updatePartQty('${item.id}', ${item.qty + 1})" class="w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-extrabold flex items-center justify-center">+</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateListTitle(val) {
+      state.listTitle = val.trim() || '95979X Tiered Takeover Pull';
+      pushToFirebase();
+    }
+
+    function clearPulledItems() {
+      let count = 0;
+      Object.keys(state.cart).forEach(id => {
+        if (state.cart[id].pulled) {
+          delete state.cart[id];
+          count++;
+        }
+      });
+      if (count === 0) {
+        showToast('No pulled items checked off yet');
+        return;
+      }
+      renderCatalog();
+      renderPickList();
+      pushToFirebase();
+      showToast(`Cleared ${count} pulled item(s)`);
+    }
+
+    function resetPickList() {
+      if (Object.keys(state.cart).length === 0) return;
+      state.cart = {};
+      renderCatalog();
+      renderPickList();
+      pushToFirebase();
+      showToast('Pick list cleared');
+    }
+
+    function toggleMobileDrawer(open) {
+      const drawer = document.getElementById('pick-list-drawer');
+      drawer.classList.toggle('hidden', !open);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {
+        console.warn('Copy fallback failed', e);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyForDiscord() {
+      const entries = Object.entries(state.cart)
+        .map(([id, data]) => ({ part: getPartById(id), ...data }))
+        .filter(i => i.part && i.qty > 0);
+
+      if (entries.length === 0) {
+        showToast('Add parts to your pick list first!');
+        return;
+      }
+
+      const lines = [`**[Team 95979X] ${state.listTitle}**`];
+      const grouped = {};
+      entries.forEach(item => {
+        if (!grouped[item.part.category]) grouped[item.part.category] = [];
+        grouped[item.part.category].push(item);
+      });
+
+      Object.entries(grouped).forEach(([cat, items]) => {
+        lines.push(`\n__${cat}__`);
+        items.forEach(i => {
+          const check = i.pulled ? '✅' : '⬜';
+          lines.push(`${check} **${i.qty}x** ${i.part.name} (\`${i.part.sku}\`)`);
+        });
+      });
+
+      copyTextFallback(lines.join('\n'));
+      showToast('Copied formatted Discord checklist!');
+    }
+
+    function shareListLink() {
+      const payload = {
+        t: state.listTitle,
+        c: state.cart,
+        cp: state.customParts
+      };
+      const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+      const url = `${window.location.origin}${window.location.pathname}#list=${encoded}`;
+      window.history.replaceState(null, '', `#list=${encoded}`);
+      copyTextFallback(url);
+      showToast('Shareable list URL copied to clipboard!');
+    }
+
+    function importFromUrlHash() {
+      const hash = window.location.hash;
+      if (!hash || !hash.startsWith('#list=')) return;
+      try {
+        const decoded = JSON.parse(decodeURIComponent(atob(hash.replace('#list=', ''))));
+        if (decoded && decoded.c) {
+          state.listTitle = decoded.t || state.listTitle;
+          state.cart = decoded.c;
+          if (Array.isArray(decoded.cp)) {
+            const ids = new Set(state.customParts.map(p => p.id));
+            decoded.cp.forEach(cp => {
+              if (!ids.has(cp.id)) state.customParts.push(cp);
+            });
+          }
+          saveLocal();
+        }
+      } catch (e) {
+        console.warn('Invalid URL hash payload', e);
+      }
+    }
+
+    function printShopSheet() {
+      const entries = Object.entries(state.cart)
+        .map(([id, data]) => ({ part: getPartById(id), ...data }))
+        .filter(i => i.part && i.qty > 0);
+
+      if (entries.length === 0) {
+        showToast('Add parts before printing a shop sheet!');
+        return;
+      }
+
+      document.getElementById('print-list-title').textContent = state.listTitle;
+      document.getElementById('print-team-meta').textContent = `Team 95979X • Requested by ${state.user.name || 'Pit Crew'} (${state.user.role})`;
+      document.getElementById('print-date').textContent = new Date().toLocaleDateString();
+
+      const totalPieces = entries.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById('print-summary').textContent = `${entries.length} Unique Parts • ${totalPieces} Total Pieces`;
+
+      const grouped = {};
+      entries.forEach(item => {
+        if (!grouped[item.part.category]) grouped[item.part.category] = [];
+        grouped[item.part.category].push(item);
+      });
+
+      document.getElementById('print-items-container').innerHTML = Object.entries(grouped).map(([cat, items]) => `
+        <div>
+          <h3 class="font-bold text-sm uppercase tracking-wider border-b border-gray-400 pb-1 mb-2">${cat}</h3>
+          <table class="w-full text-sm text-left">
+            <tbody>
+              ${items.map(i => `
+                <tr class="border-b border-gray-200">
+                  <td class="py-1.5 w-8"><span class="print-checkbox"></span></td>
+                  <td class="py-1.5 w-16 font-mono font-bold">${i.qty} &times;</td>
+                  <td class="py-1.5 font-semibold">${i.part.name}</td>
+                  <td class="py-1.5 text-right font-mono text-xs text-gray-600">${i.part.sku}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `).join('');
+
+      window.print();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
